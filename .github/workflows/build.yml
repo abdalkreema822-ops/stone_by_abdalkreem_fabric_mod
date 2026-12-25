@@ -1,0 +1,21 @@
+name: Build mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build
+        run: |
+          unzip -o -q stones-fabric-26.1.2.zip -d mod
+          cd mod
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew build --no-daemon && break; [ $i = 3 ] && exit 1; sleep 90; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stones-mod
+          path: mod/build/libs/*.jar
